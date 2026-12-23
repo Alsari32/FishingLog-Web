@@ -1,4 +1,4 @@
-package com.example.backend;
+package com.example.backend.trip;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,13 +19,13 @@ import java.util.List;
 
 public class TripController
 {
-    record Trip(Long id, String location, String date) {}
-
     private long nextId = 3;
 
     private final List<Trip> trips = new ArrayList<>(List.of(
-            new Trip(1L, "Belle Isle", "2026-12-23"),
-            new Trip(2L, "Lake Erie", "2026-12-01")
+            new Trip(1L, "Belle Isle", "2026-12-23",
+                    List.of(new Fish(Species.WALLEYE, 4.5, 21, "Minnow")),
+                    new Spot(42.34, -82.97)),
+            new Trip(2L, "Lake Erie", "2026-12-01", List.of(), null)
     ));
 
     @GetMapping("/trips")
@@ -50,7 +50,7 @@ public class TripController
     @PostMapping("/trips")
     public Trip addTrip(@RequestBody Trip trip)
     {
-        Trip saved = new Trip(nextId++, trip.location(), trip.date());
+        Trip saved = new Trip(nextId++, trip.location(), trip.date(), trip.fish(), trip.spot());
         trips.add(saved);
         return saved;
     }
@@ -62,7 +62,7 @@ public class TripController
         {
             if (trips.get(i).id().equals(id))
             {
-                Trip updated = new Trip(id, trip.location(), trip.date());
+                Trip updated = new Trip(id, trip.location(), trip.date(), trip.fish(), trip.spot());
                 trips.set(i, updated);
                 return updated;
             }
