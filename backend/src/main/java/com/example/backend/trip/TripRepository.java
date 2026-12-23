@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface TripRepository extends JpaRepository<Trip, Long>
 {
-    // Loads the fish in the same query, instead of one extra query per trip
+    // Newest trips first. Loads the fish in the same query, instead of one extra query per trip
     @EntityGraph(attributePaths = "fish")
-    List<Trip> findAllByOrderById();
+    List<Trip> findAllByOrderByDateDescIdDesc();
 }
