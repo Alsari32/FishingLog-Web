@@ -1,17 +1,21 @@
 package com.example.backend.trip;
 
+import com.example.backend.account.AppUser;
+import com.example.backend.account.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,10 +23,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Sends requests to the whole app, with a real test database behind it
+// Sends requests to the whole app as a logged-in user, with a real test database behind it
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@WithMockUser("angler@example.com")
 class TripApiTest
 {
     private static final String DETROIT_RIVER_TRIP = """
@@ -40,10 +45,17 @@ class TripApiTest
     @Autowired
     private TripRepository repository;
 
+    @Autowired
+    private AppUserRepository userRepository;
+
+    private AppUser owner;
+
     @BeforeEach
-    void startWithNoTrips()
+    void startWithOneUserAndNoTrips()
     {
         repository.deleteAll();
+        userRepository.deleteAll();
+        owner = userRepository.save(new AppUser("angler@example.com", "not a real hash"));
     }
 
     @Test
@@ -57,7 +69,7 @@ class TripApiTest
     @Test
     void addedTripIsSaved() throws Exception
     {
-        mockMvc.perform(post("/trips").contentType(MediaType.APPLICATION_JSON).content(DETROIT_RIVER_TRIP))
+        mockMvc.perform(post("/trips").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(DETROIT_RIVER_TRIP))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber());
 
@@ -77,9 +89,9 @@ class TripApiTest
     @Test
     void newestTripComesFirst() throws Exception
     {
-        repository.save(new Trip("Older", LocalDate.of(2026, 5, 1), List.of(), null));
-        repository.save(new Trip("Newest", LocalDate.of(2026, 7, 1), List.of(), null));
-        repository.save(new Trip("Oldest", LocalDate.of(2026, 3, 1), List.of(), null));
+        repository.save(new Trip(owner, "Older", LocalDate.of(2026, 5, 1), List.of(), null));
+        repository.save(new Trip(owner, "Newest", LocalDate.of(2026, 7, 1), List.of(), null));
+        repository.save(new Trip(owner, "Oldest", LocalDate.of(2026, 3, 1), List.of(), null));
 
         mockMvc.perform(get("/trips"))
                 .andExpect(jsonPath("$[0].location").value("Newest"))
@@ -104,7 +116,7 @@ class TripApiTest
     {
         Long id = saveTrip("Belle Isle");
 
-        mockMvc.perform(put("/trips/{id}", id).contentType(MediaType.APPLICATION_JSON).content(DETROIT_RIVER_TRIP))
+        mockMvc.perform(put("/trips/{id}", id).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(DETROIT_RIVER_TRIP))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/trips/{id}", id))
@@ -122,7 +134,7 @@ class TripApiTest
         Long deletedId = saveTrip("Belle Isle");
         Long keptId = saveTrip("Lake Erie");
 
-        mockMvc.perform(delete("/trips/{id}", deletedId))
+        mockMvc.perform(delete("/trips/{id}", deletedId).with(csrf()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/trips"))
@@ -136,9 +148,9 @@ class TripApiTest
     {
         mockMvc.perform(get("/trips/0"))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(put("/trips/0").contentType(MediaType.APPLICATION_JSON).content(DETROIT_RIVER_TRIP))
+        mockMvc.perform(put("/trips/0").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(DETROIT_RIVER_TRIP))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(delete("/trips/0"))
+        mockMvc.perform(delete("/trips/0").with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -154,7 +166,7 @@ class TripApiTest
                 }
                 """.formatted(LocalDate.now().plusDays(2));
 
-        mockMvc.perform(post("/trips").contentType(MediaType.APPLICATION_JSON).content(badTrip))
+        mockMvc.perform(post("/trips").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(badTrip))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.length()").value(8))
                 .andExpect(jsonPath("$.errors['location']").value("Location can't be empty"))
@@ -175,7 +187,7 @@ class TripApiTest
     {
         Long id = saveTrip("Belle Isle");
 
-        mockMvc.perform(put("/trips/{id}", id).contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mockMvc.perform(put("/trips/{id}", id).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
 
         mockMvc.perform(get("/trips/{id}", id))
@@ -187,7 +199,7 @@ class TripApiTest
     {
         String badTrip = DETROIT_RIVER_TRIP.replace("PERCH", "WALEYE");
 
-        mockMvc.perform(post("/trips").contentType(MediaType.APPLICATION_JSON).content(badTrip))
+        mockMvc.perform(post("/trips").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(badTrip))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Couldn't read the input. Check the choices, dates and numbers"));
     }
@@ -196,7 +208,7 @@ class TripApiTest
     private Long saveTrip(String location)
     {
         Fish walleye = new Fish(Species.WALLEYE, 4.5, 21, "Minnow");
-        Trip trip = new Trip(location, LocalDate.of(2026, 12, 1), List.of(walleye), null);
+        Trip trip = new Trip(owner, location, LocalDate.of(2026, 12, 1), List.of(walleye), null);
         return repository.save(trip).getId();
     }
 }

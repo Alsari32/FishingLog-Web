@@ -1,5 +1,5 @@
 // Every call to the backend is in this file, so the pages never build addresses themselves
-import type { Trip, TripInput } from './types'
+import type { Account, Trip, TripInput } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -13,10 +13,27 @@ export class ApiError extends Error {
   }
 }
 
+// The backend puts a secret value in the XSRF-TOKEN cookie, and wants it back with every change.
+// Other websites can't read the cookie, so they can't send requests as this user
+function readCsrfToken() {
+  const cookie = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))
+  return cookie?.slice('XSRF-TOKEN='.length)
+}
+
+async function send(path: string, options: RequestInit) {
+  const headers = new Headers(options.headers)
+  if (options.method) {
+    // Any answer from the backend brings the cookie, so ask for one if it's missing
+    if (!readCsrfToken()) await fetch('/api/me')
+    headers.set('X-XSRF-TOKEN', readCsrfToken() ?? '')
+  }
+  return fetch(`/api${path}`, { ...options, headers })
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`/api${path}`, options)
+    response = await send(path, options)
   } catch {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.")
   }
@@ -31,6 +48,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   if (!response.ok) {
+    // Tells AuthContext that the login ran out
+    if (response.status === 401) window.dispatchEvent(new Event('logged-out'))
+
     const message =
       body?.message ??
       (response.status === 404
@@ -47,6 +67,23 @@ function sendJson<T>(method: string, path: string, body: unknown) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
+}
+
+export function getAccount() {
+  return request<Account>('/me')
+}
+
+export function register(email: string, password: string) {
+  return sendJson<Account>('POST', '/register', { email, password })
+}
+
+export function logIn(email: string, password: string) {
+  // Spring Security reads a login as form fields, not JSON
+  return request<null>('/login', { method: 'POST', body: new URLSearchParams({ email, password }) })
+}
+
+export function logOut() {
+  return request<null>('/logout', { method: 'POST' })
 }
 
 export function getTrips() {

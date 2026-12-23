@@ -1,12 +1,15 @@
 package com.example.backend.trip;
 
+import com.example.backend.account.AppUser;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -23,6 +26,10 @@ public class Trip
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private AppUser owner;
+
     private String location;
     private LocalDate date;
 
@@ -38,8 +45,9 @@ public class Trip
     // JPA needs an empty constructor to build a trip from a database row
     protected Trip() {}
 
-    public Trip(String location, LocalDate date, List<Fish> fish, Spot spot)
+    public Trip(AppUser owner, String location, LocalDate date, List<Fish> fish, Spot spot)
     {
+        this.owner = owner;
         update(location, date, fish, spot);
     }
 
