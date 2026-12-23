@@ -1,8 +1,10 @@
 package com.example.backend.trip;
 
+import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 
+@Embeddable
 public record Spot(
         @DecimalMin(value = "-90", message = "Latitude has to be between -90 and 90")
         @DecimalMax(value = "90", message = "Latitude has to be between -90 and 90")

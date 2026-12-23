@@ -10,76 +10,47 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-
-
 public class TripController
 {
-    private long nextId = 3;
+    private final TripService service;
 
-    private final List<Trip> trips = new ArrayList<>(List.of(
-            new Trip(1L, "Belle Isle", LocalDate.of(2026, 12, 23),
-                    List.of(new Fish(Species.WALLEYE, 4.5, 21, "Minnow")),
-                    new Spot(42.34, -82.97)),
-            new Trip(2L, "Lake Erie", LocalDate.of(2026, 12, 1), List.of(), null)
-    ));
+    public TripController(TripService service)
+    {
+        this.service = service;
+    }
 
     @GetMapping("/trips")
-    public List<Trip> trips()
+    public List<TripResponse> trips()
     {
-        return trips;
+        return service.getTrips();
     }
 
     @GetMapping("/trips/{id}")
-    public Trip getTrip(@PathVariable Long id)
+    public TripResponse getTrip(@PathVariable Long id)
     {
-        for (Trip trip : trips)
-        {
-            if (trip.id().equals(id))
-            {
-                return trip;
-            }
-        }
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return service.getTrip(id);
     }
 
     @PostMapping("/trips")
-    public Trip addTrip(@Valid @RequestBody TripRequest request)
+    public TripResponse addTrip(@Valid @RequestBody TripRequest request)
     {
-        Trip saved = request.toTrip(nextId++);
-        trips.add(saved);
-        return saved;
+        return service.addTrip(request);
     }
 
     @PutMapping("/trips/{id}")
-    public Trip updateTrip(@PathVariable Long id, @Valid @RequestBody TripRequest request)
+    public TripResponse updateTrip(@PathVariable Long id, @Valid @RequestBody TripRequest request)
     {
-        for (int i = 0; i < trips.size(); i++)
-        {
-            if (trips.get(i).id().equals(id))
-            {
-                Trip updated = request.toTrip(id);
-                trips.set(i, updated);
-                return updated;
-            }
-        }
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return service.updateTrip(id, request);
     }
 
     @DeleteMapping("/trips/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTrip(@PathVariable Long id)
     {
-        boolean removed = trips.removeIf(trip -> trip.id().equals(id));
-        if (!removed)
-        {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        service.deleteTrip(id);
     }
 }
