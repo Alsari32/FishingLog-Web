@@ -4,6 +4,7 @@ import { addTrip, ApiError, getTrip, updateTrip } from '../api'
 import ErrorMessage from '../components/ErrorMessage'
 import Field from '../components/Field'
 import FishForm, { type FishDraft } from '../components/FishForm'
+import SpotPicker from '../components/SpotPicker'
 import { today } from '../format'
 import type { Spot, TripInput } from '../types'
 
@@ -126,6 +127,11 @@ export default function TripFormPage() {
               />
             </Field>
           </div>
+        </section>
+
+        <section className="card">
+          <h2>Spot</h2>
+          <SpotPicker spot={spot} onChange={setSpot} />
         </section>
 
         <section className="card">
