@@ -86,6 +86,10 @@ public class RateLimitFilter extends OncePerRequestFilter
                 if (!loginsFromOneAddress.allow(address)) return loginsFromOneAddress;
                 if (!loginsToOneAccount.allow(readEmail(request))) return loginsToOneAccount;
                 break;
+            case "POST /me/password", "POST /me/delete":
+                // These ask for the password too, so they count as logins
+                if (!loginsFromOneAddress.allow(address)) return loginsFromOneAddress;
+                break;
             default:
                 break;
         }

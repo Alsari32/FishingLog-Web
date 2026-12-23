@@ -1,11 +1,15 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
+import Footer from './components/Footer'
 import Loading from './components/Loading'
 import NavBar from './components/NavBar'
 import RequireLogin from './components/RequireLogin'
+import AccountPage from './pages/AccountPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import PrivacyPage from './pages/PrivacyPage'
 import RegisterPage from './pages/RegisterPage'
+import TermsPage from './pages/TermsPage'
 import TripDetailPage from './pages/TripDetailPage'
 import TripFormPage from './pages/TripFormPage'
 import TripsPage from './pages/TripsPage'
@@ -27,6 +31,9 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+
           {/* Everything in here needs a login */}
           <Route element={<RequireLogin />}>
             <Route path="/" element={<TripsPage />} />
@@ -40,12 +47,14 @@ export default function App() {
             />
             <Route path="/trips/new" element={<TripFormPage key="new" />} />
             <Route path="/trips/:id/edit" element={<TripFormPage key="edit" />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route path="/trips/:id" element={<TripDetailPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
+      <Footer />
     </>
   )
 }

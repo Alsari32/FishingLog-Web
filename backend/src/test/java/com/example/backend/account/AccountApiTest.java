@@ -12,6 +12,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -114,6 +115,53 @@ class AccountApiTest
     }
 
     @Test
+    void changingThePasswordLogsOutOtherDevices() throws Exception
+    {
+        register(EMAIL, PASSWORD);
+        Cookie laptop = loginCookie();
+        Cookie phone = loginCookie();
+
+        send("/me/password", laptop, "{\"currentPassword\": \"wrong\", \"newPassword\": \"new-password\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.currentPassword").value("Wrong password"));
+        send("/me/password", laptop, "{\"currentPassword\": \"" + PASSWORD + "\", \"newPassword\": \"new-password\"}")
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/me").cookie(laptop)).andExpect(status().isOk());
+        mockMvc.perform(get("/me").cookie(phone)).andExpect(status().isUnauthorized());
+        logIn(EMAIL, PASSWORD).andExpect(status().isUnauthorized());
+        logIn(EMAIL, "new-password").andExpect(status().isNoContent());
+    }
+
+    @Test
+    void userCanDownloadAndDeleteEverything() throws Exception
+    {
+        register(EMAIL, PASSWORD);
+        Cookie laptop = loginCookie();
+        Cookie phone = loginCookie();
+        send("/trips", laptop, """
+                {"location": "Belle Isle", "date": "2026-12-01",
+                 "fish": [{"species": "PERCH", "weightLbs": 1, "sizeInches": 9, "bait": "Worm"}]}""")
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/me/export").cookie(laptop))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.trips[0].fish[0].bait").value("Worm"))
+                .andExpect(jsonPath("$.length()").value(2));
+
+        send("/me/delete", laptop, "{\"password\": \"wrong\"}")
+                .andExpect(status().isBadRequest());
+        send("/me/delete", laptop, "{\"password\": \"" + PASSWORD + "\"}")
+                .andExpect(status().isNoContent());
+
+        assertEquals(0, repository.count());
+        assertEquals(0, tripRepository.count());
+        mockMvc.perform(get("/me").cookie(laptop)).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/me").cookie(phone)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void requestWithoutTheCsrfTokenIsRefused() throws Exception
     {
         mockMvc.perform(post("/login").param("email", EMAIL).param("password", PASSWORD))
@@ -125,6 +173,17 @@ class AccountApiTest
         String account = "{\"email\": \"%s\", \"password\": \"%s\"}".formatted(email, password);
         return mockMvc.perform(post("/register").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(account));
+    }
+
+    private Cookie loginCookie() throws Exception
+    {
+        return logIn(EMAIL, PASSWORD).andReturn().getResponse().getCookie("SESSION");
+    }
+
+    private ResultActions send(String path, Cookie login, String json) throws Exception
+    {
+        return mockMvc.perform(post(path).cookie(login).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     private ResultActions logIn(String email, String password) throws Exception

@@ -55,6 +55,10 @@ export default function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </Field>
+        <p className="muted">
+          By creating an account you agree to the <Link to="/terms">terms</Link> and confirm that
+          you are at least 13. The <Link to="/privacy">privacy page</Link> says what is saved.
+        </p>
         {error && <ErrorMessage message={error} />}
         <button className="primary" disabled={sending}>
           {sending ? 'Creating…' : 'Create account'}

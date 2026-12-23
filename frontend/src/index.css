@@ -23,6 +23,14 @@ body {
   margin: 0;
 }
 
+/* Keeps the footer at the bottom, also on short pages */
+#root {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+}
+
 h1,
 h2,
 p {
@@ -92,6 +100,8 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
+  align-content: start;
+  width: 100%;
   max-width: 60rem;
   margin: 0 auto;
   padding: 2rem 1rem 4rem;
@@ -144,7 +154,8 @@ main {
   color: #d3e6ea;
 }
 
-.nav-account span {
+.nav-account span,
+.nav-account a {
   overflow-wrap: anywhere;
 }
 
@@ -444,4 +455,31 @@ select {
 .leaflet-container .leaflet-bar a {
   color: black;
   text-decoration: none;
+}
+
+/* Privacy and terms */
+.text-page {
+  max-width: 45rem;
+}
+
+.text-page h2 {
+  margin-top: 0.75rem;
+}
+
+.text-page ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.footer {
+  padding: 1.25rem max(1rem, calc((100% - 58rem) / 2));
+  border-top: 1px solid var(--line);
+}
+
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
 }

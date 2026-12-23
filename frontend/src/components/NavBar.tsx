@@ -26,7 +26,10 @@ export default function NavBar() {
             </NavLink>
           </nav>
           <div className="nav-account">
-            <span role={error ? 'alert' : undefined}>{error || account.email}</span>
+            {error && <span role="alert">{error}</span>}
+            <NavLink to="/account" aria-label={`My account, ${account.email}`}>
+              {account.email}
+            </NavLink>
             <button onClick={handleLogOut}>Log out</button>
           </div>
         </>
