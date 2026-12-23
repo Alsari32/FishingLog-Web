@@ -34,6 +34,19 @@ public class TripController
         return trips;
     }
 
+    @GetMapping("/trips/{id}")
+    public Trip getTrip(@PathVariable Long id)
+    {
+        for (Trip trip : trips)
+        {
+            if (trip.id().equals(id))
+            {
+                return trip;
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+
     @PostMapping("/trips")
     public Trip addTrip(@RequestBody Trip trip)
     {
