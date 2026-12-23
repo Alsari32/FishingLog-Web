@@ -49,7 +49,7 @@ class TripOwnershipTest
         userRepository.deleteAll();
         userRepository.save(new AppUser(STRANGER, "not a real hash"));
         AppUser owner = userRepository.save(new AppUser(OWNER, "not a real hash"));
-        tripId = repository.save(new Trip(owner, "Secret spot", LocalDate.of(2026, 12, 1), List.of(), null)).getId();
+        tripId = repository.save(new Trip(owner, "Secret spot", LocalDate.of(2026, 12, 1), List.of(), null, "")).getId();
     }
 
     @Test

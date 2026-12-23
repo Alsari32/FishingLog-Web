@@ -67,7 +67,20 @@ class StatsServiceTest
         assertEquals(0, stats.totalFish());
         assertNull(stats.bestLocation());
         assertNull(stats.bestBait());
+        assertNull(stats.biggestFish());
         assertEquals(List.of(), stats.fishBySpecies());
+    }
+
+    @Test
+    void biggestFishIsTheHeaviest()
+    {
+        StatsResponse stats = statsFor(
+                trip("Belle Isle", new Fish(Species.PERCH, 0.8, 9, "Worm")),
+                trip("Lake Erie", new Fish(Species.WALLEYE, 6.2, 25, "Minnow"), fish(Species.PERCH, "Worm")));
+
+        assertEquals(Species.WALLEYE, stats.biggestFish().species());
+        assertEquals(6.2, stats.biggestFish().weightLbs());
+        assertEquals("Lake Erie", stats.biggestFish().location());
     }
 
     private StatsResponse statsFor(Trip... trips)
@@ -78,7 +91,7 @@ class StatsServiceTest
 
     private static Trip trip(String location, Fish... fish)
     {
-        return new Trip(OWNER, location, LocalDate.of(2026, 12, 1), List.of(fish), null);
+        return new Trip(OWNER, location, LocalDate.of(2026, 12, 1), List.of(fish), null, "");
     }
 
     private static Fish fish(Species species, String bait)

@@ -42,22 +42,25 @@ public class Trip
     @Embedded
     private Spot spot;
 
+    private String notes;
+
     // JPA needs an empty constructor to build a trip from a database row
     protected Trip() {}
 
-    public Trip(AppUser owner, String location, LocalDate date, List<Fish> fish, Spot spot)
+    public Trip(AppUser owner, String location, LocalDate date, List<Fish> fish, Spot spot, String notes)
     {
         this.owner = owner;
-        update(location, date, fish, spot);
+        update(location, date, fish, spot, notes);
     }
 
-    public void update(String location, LocalDate date, List<Fish> fish, Spot spot)
+    public void update(String location, LocalDate date, List<Fish> fish, Spot spot, String notes)
     {
         this.location = location;
         this.date = date;
         this.fish.clear();
         this.fish.addAll(fish);
         this.spot = spot;
+        this.notes = notes;
     }
 
     public Long getId() { return id; }
@@ -65,4 +68,5 @@ public class Trip
     public LocalDate getDate() { return date; }
     public List<Fish> getFish() { return fish; }
     public Spot getSpot() { return spot; }
+    public String getNotes() { return notes; }
 }

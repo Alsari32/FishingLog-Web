@@ -24,6 +24,7 @@ export interface Trip {
   date: string // like 2026-12-23
   fish: Fish[]
   spot: Spot | null
+  notes: string
 }
 
 // What the form sends. There is no id, because the backend picks it.
@@ -33,6 +34,7 @@ export interface TripInput {
   date: string
   fish: (Omit<Fish, 'species'> & { species: Species | null })[]
   spot: Spot | null
+  notes: string
 }
 
 export interface SpeciesCount {
@@ -40,10 +42,20 @@ export interface SpeciesCount {
   count: number
 }
 
+export interface BiggestFish {
+  species: Species
+  weightLbs: number
+  sizeInches: number
+  tripId: number
+  location: string
+  date: string
+}
+
 export interface Stats {
   totalTrips: number
   totalFish: number
   bestLocation: string | null // null until the first fish is caught
   bestBait: string | null
+  biggestFish: BiggestFish | null
   fishBySpecies: SpeciesCount[]
 }

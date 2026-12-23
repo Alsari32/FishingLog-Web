@@ -89,9 +89,9 @@ class TripApiTest
     @Test
     void newestTripComesFirst() throws Exception
     {
-        repository.save(new Trip(owner, "Older", LocalDate.of(2026, 5, 1), List.of(), null));
-        repository.save(new Trip(owner, "Newest", LocalDate.of(2026, 7, 1), List.of(), null));
-        repository.save(new Trip(owner, "Oldest", LocalDate.of(2026, 3, 1), List.of(), null));
+        repository.save(new Trip(owner, "Older", LocalDate.of(2026, 5, 1), List.of(), null, ""));
+        repository.save(new Trip(owner, "Newest", LocalDate.of(2026, 7, 1), List.of(), null, ""));
+        repository.save(new Trip(owner, "Oldest", LocalDate.of(2026, 3, 1), List.of(), null, ""));
 
         mockMvc.perform(get("/trips"))
                 .andExpect(jsonPath("$[0].location").value("Newest"))
@@ -208,7 +208,7 @@ class TripApiTest
     private Long saveTrip(String location)
     {
         Fish walleye = new Fish(Species.WALLEYE, 4.5, 21, "Minnow");
-        Trip trip = new Trip(owner, location, LocalDate.of(2026, 12, 1), List.of(walleye), null);
+        Trip trip = new Trip(owner, location, LocalDate.of(2026, 12, 1), List.of(walleye), null, "");
         return repository.save(trip).getId();
     }
 }

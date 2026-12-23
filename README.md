@@ -16,8 +16,10 @@ It is the web version of my desktop app, [FishingLog](https://github.com/Alsari3
 - Accounts, so each person only sees their own trips
 - Add, edit and delete trips, with any number of fish on each
 - Mark a trip's spot by clicking a map or searching for a place
-- Stats: total fish, best location, best bait, a species chart and a map of every spot
-- Works on phones
+- Write notes on a trip, and search all trips by place, fish, bait or notes
+- Stats: totals, best location, best bait, biggest fish, a species chart and a map of every spot
+- Download your data, change your password or delete your account
+- Works on phones, with only a keyboard, and with screen readers
 
 ## Built with
 
@@ -48,10 +50,23 @@ Browser ──> React app ──/api──> Spring Boot ──> PostgreSQL
 |---|---|
 | `POST /register`, `POST /login`, `POST /logout` | Create an account, log in, log out |
 | `GET /me` | Who is logged in |
+| `GET /me/export` | Download everything saved about you |
+| `POST /me/password`, `POST /me/delete` | Change your password, delete your account |
 | `GET /trips`, `POST /trips` | List your trips, add one |
 | `GET /trips/{id}`, `PUT /trips/{id}`, `DELETE /trips/{id}` | See, edit or delete a trip |
 | `GET /stats` | Totals and bests |
 | `GET /places?query=` | Find a place on the map |
+
+## Security
+
+- Limits on requests, logins, new accounts and place searches for each visitor, and on password
+  guesses for each account
+- Limits on the size of a request, the length of every text, and the trips in one account
+- Database queries never contain text from users, and React shows that text without running it
+- A strict Content Security Policy, so the browser refuses scripts from anywhere else
+- On the live site, the backend only answers requests that come through the website
+
+The tests in `ProtectionTest` attack the API to check these.
 
 ## Run it on your computer
 

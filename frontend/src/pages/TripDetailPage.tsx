@@ -76,6 +76,13 @@ export default function TripDetailPage() {
             <FishTable fish={trip.fish} />
           </section>
 
+          {trip.notes && (
+            <section className="card">
+              <h2>Notes</h2>
+              <p className="notes">{trip.notes}</p>
+            </section>
+          )}
+
           {trip.spot && (
             <section className="card">
               <h2>Spot</h2>

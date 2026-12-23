@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Your email, to log you in. You don't get any mail from this site.</li>
         <li>Your password, only in a scrambled form that can't be turned back.</li>
-        <li>The trips you add: places, dates, spots on the map and fish.</li>
+        <li>The trips you add: places, dates, spots on the map, fish and notes.</li>
         <li>Your logins, for up to two weeks after your last visit.</li>
       </ul>
       <p>

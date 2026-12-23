@@ -19,6 +19,7 @@ export default function TripFormPage() {
   const [location, setLocation] = useState('')
   const [date, setDate] = useState(today())
   const [fish, setFish] = useState<FishDraft[]>([])
+  const [notes, setNotes] = useState('')
   const [spot, setSpot] = useState<Spot | null>(null)
 
   const [loading, setLoading] = useState(id !== undefined)
@@ -39,6 +40,7 @@ export default function TripFormPage() {
         setLocation(trip.location)
         setDate(trip.date)
         setSpot(trip.spot)
+        setNotes(trip.notes)
         setFish(
           trip.fish.map((saved) => ({
             key: nextKey.current++,
@@ -80,6 +82,7 @@ export default function TripFormPage() {
       location,
       date,
       spot,
+      notes,
       fish: fish.map((draft) => ({
         species: draft.species || null,
         weightLbs: Number(draft.weightLbs),
@@ -164,6 +167,17 @@ export default function TripFormPage() {
               Add a fish
             </button>
           </div>
+        </section>
+
+        <section className="card">
+          <Field label="Notes, such as the weather or the water" error={fieldErrors.notes}>
+            <textarea
+              rows={4}
+              maxLength={2000}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </Field>
         </section>
 
         {error && <ErrorMessage message={error} />}
