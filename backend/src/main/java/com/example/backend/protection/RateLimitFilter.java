@@ -28,7 +28,7 @@ public class RateLimitFilter extends OncePerRequestFilter
     private static final int MAX_EMAIL_LENGTH = 254;
 
     private final RateLimiter requests = limiter(300, Duration.ofMinutes(1));
-    private final RateLimiter newAccounts = limiter(10, Duration.ofHours(1));
+    private final RateLimiter newAccounts = limiter(20, Duration.ofHours(1));
     private final RateLimiter searches = limiter(30, Duration.ofMinutes(5));
     private final RateLimiter loginsFromOneAddress = limiter(20, Duration.ofMinutes(15));
 
