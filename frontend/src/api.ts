@@ -1,5 +1,5 @@
 // Every call to the backend is in this file, so the pages never build addresses themselves
-import type { Account, Spot, Trip, TripInput } from './types'
+import type { Account, Spot, Stats, Trip, TripInput } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -108,4 +108,8 @@ export function deleteTrip(id: number) {
 
 export function searchPlace(name: string) {
   return request<Spot>(`/places?query=${encodeURIComponent(name)}`)
+}
+
+export function getStats() {
+  return request<Stats>('/stats')
 }

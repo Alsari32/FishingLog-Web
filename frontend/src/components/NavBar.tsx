@@ -22,6 +22,7 @@ export default function NavBar() {
             <NavLink to="/" end>
               My trips
             </NavLink>
+            <NavLink to="/stats">Stats</NavLink>
             <NavLink to="/trips/new">Add a trip</NavLink>
           </nav>
           <div className="nav-account">
