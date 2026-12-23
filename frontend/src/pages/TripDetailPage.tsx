@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { deleteTrip, getTrip } from '../api'
 import ErrorMessage from '../components/ErrorMessage'
 import FishTable from '../components/FishTable'
+import SpotMap from '../components/SpotMap'
 import { formatDate } from '../format'
 import type { Trip } from '../types'
 
@@ -71,6 +72,13 @@ export default function TripDetailPage() {
             <h2>Fish</h2>
             <FishTable fish={trip.fish} />
           </section>
+
+          {trip.spot && (
+            <section className="card">
+              <h2>Spot</h2>
+              <SpotMap spot={trip.spot} />
+            </section>
+          )}
         </>
       )}
     </>

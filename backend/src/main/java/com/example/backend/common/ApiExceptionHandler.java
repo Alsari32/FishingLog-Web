@@ -1,6 +1,8 @@
 package com.example.backend.common;
 
+import com.example.backend.search.PlaceSearchException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,6 +35,13 @@ public class ApiExceptionHandler
     public ErrorResponse handleInvalidField(InvalidFieldException exception)
     {
         return new ErrorResponse("Some fields need fixing", Map.of(exception.getField(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(PlaceSearchException.class)
+    public ResponseEntity<ErrorResponse> handleFailedSearch(PlaceSearchException exception)
+    {
+        return ResponseEntity.status(exception.getStatus())
+                .body(new ErrorResponse(exception.getMessage(), Map.of()));
     }
 
     // The input couldn't be read at all, such as an unknown species or a badly written date
