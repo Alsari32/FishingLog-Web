@@ -75,6 +75,19 @@ class TripApiTest
     }
 
     @Test
+    void newestTripComesFirst() throws Exception
+    {
+        repository.save(new Trip("Older", LocalDate.of(2026, 5, 1), List.of(), null));
+        repository.save(new Trip("Newest", LocalDate.of(2026, 7, 1), List.of(), null));
+        repository.save(new Trip("Oldest", LocalDate.of(2026, 3, 1), List.of(), null));
+
+        mockMvc.perform(get("/trips"))
+                .andExpect(jsonPath("$[0].location").value("Newest"))
+                .andExpect(jsonPath("$[1].location").value("Older"))
+                .andExpect(jsonPath("$[2].location").value("Oldest"));
+    }
+
+    @Test
     void getsOneTripById() throws Exception
     {
         saveTrip("Belle Isle");

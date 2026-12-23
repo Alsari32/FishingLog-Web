@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { deleteTrip, getTrip } from '../api'
+import ErrorMessage from '../components/ErrorMessage'
+import FishTable from '../components/FishTable'
+import { formatDate } from '../format'
+import type { Trip } from '../types'
+
+export default function TripDetailPage() {
+  const { id } = useParams() // the 1 in /trips/1
+  const navigate = useNavigate()
+  const [trip, setTrip] = useState<Trip | null>(null)
+  const [error, setError] = useState('')
+  const [askingToDelete, setAskingToDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    getTrip(id!)
+      .then(setTrip)
+      .catch((e: Error) => setError(e.message))
+  }, [id])
+
+  async function handleDelete() {
+    setDeleting(true)
+    try {
+      await deleteTrip(trip!.id)
+      navigate('/')
+    } catch (e) {
+      setError((e as Error).message)
+      setDeleting(false)
+    }
+  }
+
+  return (
+    <>
+      <Link to="/">← My trips</Link>
+      {error && <ErrorMessage message={error} />}
+      {!trip && !error && <p className="muted">Loading the trip…</p>}
+      {trip && (
+        <>
+          <div className="page-header">
+            <div>
+              <h1>{trip.location}</h1>
+              <p className="muted">{formatDate(trip.date)}</p>
+            </div>
+            <div className="buttons">
+              <button className="danger" onClick={() => setAskingToDelete(true)}>
+                Delete
+              </button>
+            </div>
+          </div>
+
+          {askingToDelete && (
+            <div className="card confirm">
+              <p>Delete this trip and its fish? This can't be undone.</p>
+              <div className="buttons">
+                <button className="danger" onClick={handleDelete} disabled={deleting}>
+                  {deleting ? 'Deleting…' : 'Yes, delete it'}
+                </button>
+                <button onClick={() => setAskingToDelete(false)} disabled={deleting}>
+                  Keep it
+                </button>
+              </div>
+            </div>
+          )}
+
+          <section className="card">
+            <h2>Fish</h2>
+            <FishTable fish={trip.fish} />
+          </section>
+        </>
+      )}
+    </>
+  )
+}

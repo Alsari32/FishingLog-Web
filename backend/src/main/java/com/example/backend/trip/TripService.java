@@ -20,7 +20,7 @@ public class TripService
 
     public List<TripResponse> getTrips()
     {
-        return repository.findAllByOrderById().stream().map(TripResponse::from).toList();
+        return repository.findAllByOrderByDateDescIdDesc().stream().map(TripResponse::from).toList();
     }
 
     public TripResponse getTrip(Long id)

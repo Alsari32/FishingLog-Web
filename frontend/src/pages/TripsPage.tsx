@@ -1,0 +1,34 @@
+import { useEffect, useState } from 'react'
+import { getTrips } from '../api'
+import ErrorMessage from '../components/ErrorMessage'
+import TripCard from '../components/TripCard'
+import type { Trip } from '../types'
+
+export default function TripsPage() {
+  // null means the trips haven't arrived yet
+  const [trips, setTrips] = useState<Trip[] | null>(null)
+  const [error, setError] = useState('')
+
+  // Runs once, when the page opens
+  useEffect(() => {
+    getTrips()
+      .then(setTrips)
+      .catch((e: Error) => setError(e.message))
+  }, [])
+
+  return (
+    <>
+      <div className="page-header">
+        <h1>My trips</h1>
+      </div>
+      {error && <ErrorMessage message={error} />}
+      {!trips && !error && <p className="muted">Loading your trips…</p>}
+      {trips?.length === 0 && <p className="empty">No trips yet.</p>}
+      <div className="card-grid">
+        {trips?.map((trip) => (
+          <TripCard key={trip.id} trip={trip} />
+        ))}
+      </div>
+    </>
+  )
+}
