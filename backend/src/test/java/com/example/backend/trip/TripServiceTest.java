@@ -45,7 +45,7 @@ class TripServiceTest
         when(repository.save(any(Trip.class))).thenAnswer(call -> call.getArgument(0));
         FishRequest perch = new FishRequest(Species.PERCH, 0.8, 9, " Worm ");
 
-        TripResponse saved = service.addTrip(new TripRequest("  Belle Isle ", DATE, List.of(perch), null), EMAIL);
+        TripResponse saved = service.addTrip(new TripRequest("  Belle Isle ", DATE, List.of(perch), null, null), EMAIL);
 
         assertEquals("Belle Isle", saved.location());
         assertEquals("Worm", saved.fish().getFirst().bait());
@@ -57,7 +57,7 @@ class TripServiceTest
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(OWNER));
         when(repository.save(any(Trip.class))).thenAnswer(call -> call.getArgument(0));
 
-        TripResponse saved = service.addTrip(new TripRequest("Belle Isle", DATE, null, null), EMAIL);
+        TripResponse saved = service.addTrip(new TripRequest("Belle Isle", DATE, null, null, null), EMAIL);
 
         assertEquals(List.of(), saved.fish());
     }
@@ -66,11 +66,11 @@ class TripServiceTest
     void editingReplacesTheOldFish()
     {
         Fish walleye = new Fish(Species.WALLEYE, 4.5, 21, "Minnow");
-        Trip trip = new Trip(OWNER, "Belle Isle", DATE, List.of(walleye), null);
+        Trip trip = new Trip(OWNER, "Belle Isle", DATE, List.of(walleye), null, "");
         when(repository.findByIdAndOwnerEmail(1L, EMAIL)).thenReturn(Optional.of(trip));
         FishRequest perch = new FishRequest(Species.PERCH, 0.8, 9, "Worm");
 
-        TripResponse updated = service.updateTrip(1L, new TripRequest("Lake Erie", DATE, List.of(perch), null), EMAIL);
+        TripResponse updated = service.updateTrip(1L, new TripRequest("Lake Erie", DATE, List.of(perch), null, null), EMAIL);
 
         assertEquals("Lake Erie", updated.location());
         assertEquals(List.of(new FishResponse(Species.PERCH, 0.8, 9, "Worm")), updated.fish());

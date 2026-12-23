@@ -32,6 +32,7 @@ public class StatsService
         NameCounter locations = new NameCounter();
         NameCounter baits = new NameCounter();
         Map<Species, Integer> species = new EnumMap<>(Species.class);
+        BiggestFish biggest = null;
 
         for (Trip trip : trips)
         {
@@ -41,6 +42,10 @@ public class StatsService
             {
                 baits.add(fish.getBait(), 1);
                 species.merge(fish.getSpecies(), 1, Integer::sum);
+                if (biggest == null || fish.getWeightLbs() > biggest.weightLbs())
+                {
+                    biggest = BiggestFish.from(fish, trip);
+                }
             }
         }
 
@@ -48,7 +53,7 @@ public class StatsService
                 .map(entry -> new SpeciesCount(entry.getKey(), entry.getValue()))
                 .sorted(Comparator.comparingInt(SpeciesCount::count).reversed())
                 .toList();
-        return new StatsResponse(trips.size(), totalFish, locations.best(), baits.best(), fishBySpecies);
+        return new StatsResponse(trips.size(), totalFish, locations.best(), baits.best(), biggest, fishBySpecies);
     }
 
     // Adds up fish under a name. "Worm" and "worm" count as the same name,

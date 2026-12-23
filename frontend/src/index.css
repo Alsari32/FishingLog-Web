@@ -321,7 +321,8 @@ form {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-height: 2.625rem;
   padding: 0.5rem 0.75rem;
@@ -333,7 +334,8 @@ select {
 }
 
 .wrong input,
-.wrong select {
+.wrong select,
+.wrong textarea {
   border-color: var(--danger);
 }
 
@@ -482,4 +484,10 @@ select {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
+}
+
+/* Keeps the lines the way they were typed */
+.notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
