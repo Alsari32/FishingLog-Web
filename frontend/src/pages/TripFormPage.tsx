@@ -4,9 +4,12 @@ import { addTrip, ApiError, getTrip, updateTrip } from '../api'
 import ErrorMessage from '../components/ErrorMessage'
 import Field from '../components/Field'
 import FishForm, { type FishDraft } from '../components/FishForm'
+import Loading from '../components/Loading'
+import PageTitle from '../components/PageTitle'
 import SpotPicker from '../components/SpotPicker'
 import { today } from '../format'
 import type { Spot, TripInput } from '../types'
+import { useFocusFirstError } from '../useFocusFirstError'
 
 // One form for both adding (/trips/new) and editing (/trips/1/edit)
 export default function TripFormPage() {
@@ -22,9 +25,11 @@ export default function TripFormPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const form = useFocusFirstError(fieldErrors)
 
   // Gives every fish its own key, so React can tell them apart when one is removed
   const nextKey = useRef(0)
+  const addButton = useRef<HTMLButtonElement>(null)
 
   // When editing, fill in the form with the saved trip
   useEffect(() => {
@@ -61,6 +66,7 @@ export default function TripFormPage() {
 
   function removeFish(key: number) {
     setFish(fish.filter((oneFish) => oneFish.key !== key))
+    addButton.current?.focus() // the button that had the focus is gone
     setFieldErrors({}) // the messages are numbered, so they would point at the wrong fish
   }
 
@@ -105,14 +111,14 @@ export default function TripFormPage() {
   const backTo = id ? `/trips/${id}` : '/'
 
   if (loading) {
-    return error ? <ErrorMessage message={error} /> : <p className="muted">Loading the trip…</p>
+    return error ? <ErrorMessage message={error} /> : <Loading what="the trip" />
   }
 
   return (
     <>
-      <h1>{id ? 'Edit trip' : 'Add a trip'}</h1>
+      <PageTitle>{id ? 'Edit trip' : 'Add a trip'}</PageTitle>
       {/* noValidate turns off the browser's own messages, so only the backend's rules show */}
-      <form onSubmit={handleSubmit} noValidate>
+      <form ref={form} onSubmit={handleSubmit} noValidate>
         <section className="card">
           <div className="field-row">
             <Field label="Location" error={fieldErrors.location}>
@@ -140,7 +146,9 @@ export default function TripFormPage() {
 
         <section className="card">
           <h2>Fish</h2>
-          {fish.length === 0 && <p className="muted">No fish added. You can save a trip without any.</p>}
+          {fish.length === 0 && (
+            <p className="muted">No fish added. You can save a trip without any.</p>
+          )}
           {fish.map((oneFish, index) => (
             <FishForm
               key={oneFish.key}
@@ -152,7 +160,7 @@ export default function TripFormPage() {
             />
           ))}
           <div>
-            <button type="button" onClick={addFish}>
+            <button type="button" ref={addButton} onClick={addFish}>
               Add a fish
             </button>
           </div>

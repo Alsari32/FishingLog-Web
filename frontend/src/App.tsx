@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
+import Loading from './components/Loading'
 import NavBar from './components/NavBar'
 import RequireLogin from './components/RequireLogin'
 import LoginPage from './pages/LoginPage'
@@ -16,8 +17,12 @@ const StatsPage = lazy(() => import('./pages/StatsPage'))
 export default function App() {
   return (
     <>
+      {/* Only shows when someone reaches it with the Tab key */}
+      <a href="#main" className="skip-link">
+        Skip to the page
+      </a>
       <NavBar />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -28,7 +33,7 @@ export default function App() {
             <Route
               path="/stats"
               element={
-                <Suspense fallback={<p className="muted">Loading your stats…</p>}>
+                <Suspense fallback={<Loading what="your stats" />}>
                   <StatsPage />
                 </Suspense>
               }

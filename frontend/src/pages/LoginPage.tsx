@@ -4,6 +4,7 @@ import { ApiError } from '../api'
 import { useAuth } from '../AuthContext'
 import ErrorMessage from '../components/ErrorMessage'
 import Field from '../components/Field'
+import PageTitle from '../components/PageTitle'
 
 export default function LoginPage() {
   const { account, logIn } = useAuth()
@@ -32,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <section className="card account-card">
-      <h1>Log in</h1>
+      <PageTitle>Log in</PageTitle>
       <form onSubmit={handleSubmit}>
         <Field label="Email">
           <input

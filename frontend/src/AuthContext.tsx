@@ -50,7 +50,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   if (loading) {
-    return <p className="empty">Loading… The first visit can take a minute or two.</p>
+    return (
+      <p className="empty" role="status">
+        Loading… The first visit can take a minute or two.
+      </p>
+    )
   }
   if (error) {
     return (

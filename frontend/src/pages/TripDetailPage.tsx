@@ -3,8 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { deleteTrip, getTrip } from '../api'
 import ErrorMessage from '../components/ErrorMessage'
 import FishTable from '../components/FishTable'
+import Loading from '../components/Loading'
+import PageTitle from '../components/PageTitle'
 import SpotMap from '../components/SpotMap'
 import { formatDate } from '../format'
+import { describeSpot } from '../map'
 import type { Trip } from '../types'
 
 export default function TripDetailPage() {
@@ -36,12 +39,12 @@ export default function TripDetailPage() {
     <>
       <Link to="/">← My trips</Link>
       {error && <ErrorMessage message={error} />}
-      {!trip && !error && <p className="muted">Loading the trip…</p>}
+      {!trip && !error && <Loading what="the trip" />}
       {trip && (
         <>
           <div className="page-header">
             <div>
-              <h1>{trip.location}</h1>
+              <PageTitle>{trip.location}</PageTitle>
               <p className="muted">{formatDate(trip.date)}</p>
             </div>
             <div className="buttons">
@@ -55,13 +58,13 @@ export default function TripDetailPage() {
           </div>
 
           {askingToDelete && (
-            <div className="card confirm">
-              <p>Delete this trip and its fish? This can't be undone.</p>
+            <div className="card confirm" role="alertdialog" aria-labelledby="delete-question">
+              <p id="delete-question">Delete this trip and its fish? This can't be undone.</p>
               <div className="buttons">
                 <button className="danger" onClick={handleDelete} disabled={deleting}>
                   {deleting ? 'Deleting…' : 'Yes, delete it'}
                 </button>
-                <button onClick={() => setAskingToDelete(false)} disabled={deleting}>
+                <button autoFocus onClick={() => setAskingToDelete(false)} disabled={deleting}>
                   Keep it
                 </button>
               </div>
@@ -77,6 +80,7 @@ export default function TripDetailPage() {
             <section className="card">
               <h2>Spot</h2>
               <SpotMap spot={trip.spot} />
+              <p className="muted">{describeSpot(trip.spot)}</p>
             </section>
           )}
         </>
