@@ -13,11 +13,13 @@ import java.util.List;
 
 public class TripController
 {
-    record Trip(String location, String date) {}
+    record Trip(Long id, String location, String date) {}
+
+    private long nextId = 3;
 
     private final List<Trip> trips = new ArrayList<>(List.of(
-            new Trip("Belle Isle", "2026-12-23"),
-            new Trip("Lake Erie", "2026-12-01")
+            new Trip(1L, "Belle Isle", "2026-12-23"),
+            new Trip(2L, "Lake Erie", "2026-12-01")
     ));
 
     @GetMapping("/trips")
@@ -29,7 +31,8 @@ public class TripController
     @PostMapping("/trips")
     public Trip addTrip(@RequestBody Trip trip)
     {
-        trips.add(trip);
-        return trip;
+        Trip saved = new Trip(nextId++, trip.location(), trip.date());
+        trips.add(saved);
+        return saved;
     }
 }
