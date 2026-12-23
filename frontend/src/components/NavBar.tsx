@@ -18,15 +18,15 @@ export default function NavBar() {
       </Link>
       {account && (
         <>
-          <nav>
+          <nav aria-label="Main menu">
+            <NavLink to="/trips/new">Add a trip</NavLink>
+            <NavLink to="/stats">Stats</NavLink>
             <NavLink to="/" end>
               My trips
             </NavLink>
-            <NavLink to="/stats">Stats</NavLink>
-            <NavLink to="/trips/new">Add a trip</NavLink>
           </nav>
           <div className="nav-account">
-            <span>{error || account.email}</span>
+            <span role={error ? 'alert' : undefined}>{error || account.email}</span>
             <button onClick={handleLogOut}>Log out</button>
           </div>
         </>

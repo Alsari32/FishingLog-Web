@@ -1,7 +1,7 @@
-import { CircleMarker, MapContainer, Popup } from 'react-leaflet'
+import { MapContainer, Marker, Popup } from 'react-leaflet'
 import { Link } from 'react-router'
 import { formatDate } from '../format'
-import { markerStyle, toLatLng } from '../map'
+import { spotIcon, toLatLng } from '../map'
 import type { Spot, Trip } from '../types'
 import MapTiles from './MapTiles'
 
@@ -14,7 +14,8 @@ interface Props {
   trips: Trip[]
 }
 
-// A dot for every place that was fished. Clicking one lists its trips
+// A dot for every place that was fished. Clicking one lists its trips.
+// The dots can also be reached with Tab and opened with Enter
 export default function TripsMap({ trips }: Props) {
   const places = groupBySpot(trips)
   if (places.length === 0) {
@@ -30,7 +31,12 @@ export default function TripsMap({ trips }: Props) {
     >
       <MapTiles />
       {places.map(({ spot, trips }) => (
-        <CircleMarker key={toLatLng(spot).join()} center={toLatLng(spot)} {...markerStyle}>
+        <Marker
+          key={toLatLng(spot).join()}
+          position={toLatLng(spot)}
+          icon={spotIcon}
+          title={trips.map((trip) => trip.location).join(', ')}
+        >
           <Popup>
             <ul className="popup-trips">
               {trips.map((trip) => (
@@ -40,7 +46,7 @@ export default function TripsMap({ trips }: Props) {
               ))}
             </ul>
           </Popup>
-        </CircleMarker>
+        </Marker>
       ))}
     </MapContainer>
   )

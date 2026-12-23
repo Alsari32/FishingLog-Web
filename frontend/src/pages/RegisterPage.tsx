@@ -4,6 +4,8 @@ import { ApiError } from '../api'
 import { useAuth } from '../AuthContext'
 import ErrorMessage from '../components/ErrorMessage'
 import Field from '../components/Field'
+import PageTitle from '../components/PageTitle'
+import { useFocusFirstError } from '../useFocusFirstError'
 
 export default function RegisterPage() {
   const { account, register } = useAuth()
@@ -12,6 +14,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const form = useFocusFirstError(fieldErrors)
   const [sending, setSending] = useState(false)
 
   if (account) {
@@ -34,8 +37,8 @@ export default function RegisterPage() {
 
   return (
     <section className="card account-card">
-      <h1>Create an account</h1>
-      <form onSubmit={handleSubmit} noValidate>
+      <PageTitle>Create an account</PageTitle>
+      <form ref={form} onSubmit={handleSubmit} noValidate>
         <Field label="Email" error={fieldErrors.email}>
           <input
             type="email"

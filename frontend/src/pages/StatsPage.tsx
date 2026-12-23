@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getStats, getTrips } from '../api'
 import ErrorMessage from '../components/ErrorMessage'
+import Loading from '../components/Loading'
+import PageTitle from '../components/PageTitle'
 import SpeciesChart from '../components/SpeciesChart'
 import StatCard from '../components/StatCard'
 import TripsMap from '../components/TripsMap'
@@ -23,9 +25,9 @@ export default function StatsPage() {
 
   return (
     <>
-      <h1>Stats</h1>
+      <PageTitle>Stats</PageTitle>
       {error && <ErrorMessage message={error} />}
-      {!stats && !error && <p className="muted">Loading your stats…</p>}
+      {!stats && !error && <Loading what="your stats" />}
       {stats && (
         <>
           <div className="stat-grid">

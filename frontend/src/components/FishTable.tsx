@@ -11,14 +11,18 @@ export default function FishTable({ fish }: Props) {
   }
 
   return (
-    <div className="table-scroll">
+    <div className="table-scroll" role="region" aria-label="Fish" tabIndex={0}>
       <table>
         <thead>
           <tr>
-            <th>Species</th>
-            <th className="number">Weight (lb)</th>
-            <th className="number">Size (in)</th>
-            <th>Bait</th>
+            <th scope="col">Species</th>
+            <th scope="col" className="number">
+              Weight (lb)
+            </th>
+            <th scope="col" className="number">
+              Size (in)
+            </th>
+            <th scope="col">Bait</th>
           </tr>
         </thead>
         <tbody>

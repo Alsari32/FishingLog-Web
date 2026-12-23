@@ -1,7 +1,8 @@
-import { type KeyboardEvent, useEffect, useState } from 'react'
-import { CircleMarker, MapContainer, useMap, useMapEvents } from 'react-leaflet'
+import { DomEvent } from 'leaflet'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet'
 import { searchPlace } from '../api'
-import { DETROIT, markerStyle, toLatLng } from '../map'
+import { describeSpot, DETROIT, spotIcon, toLatLng } from '../map'
 import type { Spot } from '../types'
 import Field from './Field'
 import MapTiles from './MapTiles'
@@ -63,14 +64,15 @@ export default function SpotPicker({ spot, onChange }: Props) {
         <MapTiles />
         <ClickHandler onPick={onChange} />
         <MoveTo place={found} />
-        {spot && <CircleMarker center={toLatLng(spot)} {...markerStyle} />}
+        {spot && (
+          <Marker position={toLatLng(spot)} icon={spotIcon} interactive={false} keyboard={false} />
+        )}
+        <CenterButton onPick={onChange} />
       </MapContainer>
 
       <div className="spot-status">
-        <span className="muted">
-          {spot
-            ? `Spot: ${spot.latitude.toFixed(5)}, ${spot.longitude.toFixed(5)}`
-            : 'Click the map to mark where you fished. You can also skip this.'}
+        <span className="muted" role="status">
+          {spot ? describeSpot(spot) : 'Click the map to mark where you fished, or skip this.'}
         </span>
         {spot && (
           <button type="button" onClick={() => onChange(null)}>
@@ -91,6 +93,28 @@ function ClickHandler({ onPick }: { onPick: (spot: Spot) => void }) {
     },
   })
   return null
+}
+
+// For people who don't use a mouse: the arrow keys move the map, and this marks its middle
+function CenterButton({ onPick }: { onPick: (spot: Spot) => void }) {
+  const map = useMap()
+  const button = useRef<HTMLButtonElement>(null)
+
+  // Otherwise the map would also see a click on the button as a click on the map
+  useEffect(() => {
+    if (button.current) DomEvent.disableClickPropagation(button.current)
+  }, [])
+
+  function markCenter() {
+    const { lat, lng } = map.getCenter().wrap()
+    onPick({ latitude: lat, longitude: lng })
+  }
+
+  return (
+    <button type="button" ref={button} className="map-center-button" onClick={markCenter}>
+      Mark the middle of the map
+    </button>
+  )
 }
 
 // Moves the map to a place that the search found
