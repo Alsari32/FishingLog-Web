@@ -57,4 +57,6 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - name: Look for known security holes in the libraries
+        run: npm audit --audit-level=high
       - run: npm run build

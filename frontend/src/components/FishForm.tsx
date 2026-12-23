@@ -52,7 +52,11 @@ export default function FishForm({ fish, number, errors, onChange, onRemove }: P
         />
       </Field>
       <Field label="Bait" error={errors.bait}>
-        <input value={fish.bait} onChange={(e) => onChange({ ...fish, bait: e.target.value })} />
+        <input
+          maxLength={100}
+          value={fish.bait}
+          onChange={(e) => onChange({ ...fish, bait: e.target.value })}
+        />
       </Field>
       <button type="button" onClick={onRemove} aria-label={`Remove fish ${number}`}>
         Remove

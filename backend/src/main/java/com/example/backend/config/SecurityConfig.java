@@ -1,5 +1,6 @@
 package com.example.backend.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,6 +23,8 @@ public class SecurityConfig
                 // Only creating an account and logging in work without a login
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/register", "/login").permitAll()
+                        // Lets visitors see what went wrong, instead of a 401 for every mistake
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .anyRequest().authenticated())
 
                 // Spring normally sends people to its own pages. React has the pages,

@@ -2,6 +2,7 @@ package com.example.backend.trip;
 
 import com.example.backend.account.AppUser;
 import com.example.backend.account.AppUserRepository;
+import com.example.backend.common.InvalidFieldException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,9 @@ import java.util.List;
 @Transactional
 public class TripService
 {
+    // Keeps one account from filling up the database
+    private static final int MAX_TRIPS = 2000;
+
     private final TripRepository repository;
     private final AppUserRepository userRepository;
 
@@ -34,6 +38,10 @@ public class TripService
 
     public TripResponse addTrip(TripRequest request, String email)
     {
+        if (repository.countByOwnerEmail(email) >= MAX_TRIPS)
+        {
+            throw new InvalidFieldException("location", "An account can have up to " + MAX_TRIPS + " trips");
+        }
         AppUser owner = userRepository.findByEmail(email).orElseThrow();
         Trip saved = repository.save(request.toTrip(owner));
         return TripResponse.from(saved);
