@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import NavBar from './components/NavBar'
 import RequireLogin from './components/RequireLogin'
@@ -7,6 +8,9 @@ import RegisterPage from './pages/RegisterPage'
 import TripDetailPage from './pages/TripDetailPage'
 import TripFormPage from './pages/TripFormPage'
 import TripsPage from './pages/TripsPage'
+
+// The chart code is big, so it only loads when someone opens the stats page
+const StatsPage = lazy(() => import('./pages/StatsPage'))
 
 // Matches each address to its page
 export default function App() {
@@ -21,6 +25,14 @@ export default function App() {
           {/* Everything in here needs a login */}
           <Route element={<RequireLogin />}>
             <Route path="/" element={<TripsPage />} />
+            <Route
+              path="/stats"
+              element={
+                <Suspense fallback={<p className="muted">Loading your stats…</p>}>
+                  <StatsPage />
+                </Suspense>
+              }
+            />
             <Route path="/trips/new" element={<TripFormPage key="new" />} />
             <Route path="/trips/:id/edit" element={<TripFormPage key="edit" />} />
             <Route path="/trips/:id" element={<TripDetailPage />} />

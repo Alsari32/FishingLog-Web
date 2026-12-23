@@ -34,3 +34,16 @@ export interface TripInput {
   fish: (Omit<Fish, 'species'> & { species: Species | null })[]
   spot: Spot | null
 }
+
+export interface SpeciesCount {
+  species: Species
+  count: number
+}
+
+export interface Stats {
+  totalTrips: number
+  totalFish: number
+  bestLocation: string | null // null until the first fish is caught
+  bestBait: string | null
+  fishBySpecies: SpeciesCount[]
+}

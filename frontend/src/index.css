@@ -358,3 +358,29 @@ select {
   justify-content: space-between;
   gap: 0.5rem 1rem;
 }
+
+/* Stats */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.stat-card strong {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.popup-trips {
+  max-height: 10rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}

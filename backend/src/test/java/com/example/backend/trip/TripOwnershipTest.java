@@ -58,6 +58,9 @@ class TripOwnershipTest
         mockMvc.perform(get("/trips").with(user(STRANGER)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+        mockMvc.perform(get("/stats").with(user(STRANGER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalTrips").value(0));
         mockMvc.perform(get("/trips/{id}", tripId).with(user(STRANGER)))
                 .andExpect(status().isNotFound());
     }
