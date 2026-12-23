@@ -2,6 +2,9 @@
 
 [![Tests](https://github.com/Alsari32/FishingLog-Web/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alsari32/FishingLog-Web/actions/workflows/tests.yml)
 
+**Live site:** https://fishing-log-web.vercel.app/login
+(The first visit can take about a minute while the free server wakes up.)
+
 A web app for logging fishing trips and catches. Create an account, record where you went and what
 you caught, mark the spot on a map, and see which places and baits work best.
 
