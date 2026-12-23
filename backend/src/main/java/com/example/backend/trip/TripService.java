@@ -1,5 +1,7 @@
 package com.example.backend.trip;
 
+import com.example.backend.account.AppUser;
+import com.example.backend.account.AppUserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,44 +14,47 @@ import java.util.List;
 public class TripService
 {
     private final TripRepository repository;
+    private final AppUserRepository userRepository;
 
-    public TripService(TripRepository repository)
+    public TripService(TripRepository repository, AppUserRepository userRepository)
     {
         this.repository = repository;
+        this.userRepository = userRepository;
     }
 
-    public List<TripResponse> getTrips()
+    public List<TripResponse> getTrips(String email)
     {
-        return repository.findAllByOrderByDateDescIdDesc().stream().map(TripResponse::from).toList();
+        return repository.findAllByOwnerEmailOrderByDateDescIdDesc(email).stream().map(TripResponse::from).toList();
     }
 
-    public TripResponse getTrip(Long id)
+    public TripResponse getTrip(Long id, String email)
     {
-        return TripResponse.from(findTrip(id));
+        return TripResponse.from(findTrip(id, email));
     }
 
-    public TripResponse addTrip(TripRequest request)
+    public TripResponse addTrip(TripRequest request, String email)
     {
-        Trip saved = repository.save(request.toTrip());
+        AppUser owner = userRepository.findByEmail(email).orElseThrow();
+        Trip saved = repository.save(request.toTrip(owner));
         return TripResponse.from(saved);
     }
 
-    public TripResponse updateTrip(Long id, TripRequest request)
+    public TripResponse updateTrip(Long id, TripRequest request, String email)
     {
-        Trip trip = findTrip(id);
-        Trip changes = request.toTrip();
-        trip.update(changes.getLocation(), changes.getDate(), changes.getFish(), changes.getSpot());
+        Trip trip = findTrip(id, email);
+        request.update(trip);
         return TripResponse.from(trip);
     }
 
-    public void deleteTrip(Long id)
+    public void deleteTrip(Long id, String email)
     {
-        repository.delete(findTrip(id));
+        repository.delete(findTrip(id, email));
     }
 
-    private Trip findTrip(Long id)
+    // Someone else's trip gives the same 404 as a missing one, so nobody can find out it exists
+    private Trip findTrip(Long id, String email)
     {
-        return repository.findById(id)
+        return repository.findByIdAndOwnerEmail(id, email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }

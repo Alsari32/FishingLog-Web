@@ -1,5 +1,6 @@
 package com.example.backend.trip;
 
+import com.example.backend.account.AppUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -30,9 +31,19 @@ public record TripRequest(
         }
     }
 
-    public Trip toTrip()
+    public Trip toTrip(AppUser owner)
     {
-        List<Fish> caught = fish.stream().map(FishRequest::toFish).toList();
-        return new Trip(location.strip(), date, caught, spot);
+        return new Trip(owner, location.strip(), date, toFishList(), spot);
+    }
+
+    // Puts the new details on a saved trip
+    public void update(Trip trip)
+    {
+        trip.update(location.strip(), date, toFishList(), spot);
+    }
+
+    private List<Fish> toFishList()
+    {
+        return fish.stream().map(FishRequest::toFish).toList();
     }
 }

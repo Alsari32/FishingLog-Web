@@ -12,6 +12,11 @@ export interface Spot {
   longitude: number
 }
 
+export interface Account {
+  id: number
+  email: string
+}
+
 // What the backend sends back
 export interface Trip {
   id: number

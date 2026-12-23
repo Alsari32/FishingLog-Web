@@ -103,6 +103,26 @@ main {
   font-weight: 700;
 }
 
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  color: #d3e6ea;
+}
+
+.nav-account span {
+  overflow-wrap: anywhere;
+}
+
+.nav-account button {
+  flex-shrink: 0;
+  padding: 0.25rem 0.75rem;
+  color: white;
+  background: transparent;
+  border-color: #7ea9b3;
+}
+
 /* Page pieces */
 .page-header {
   display: flex;
@@ -156,6 +176,14 @@ main {
 
 .confirm {
   border-color: var(--danger);
+}
+
+/* Log in and register */
+.account-card {
+  width: 100%;
+  max-width: 26rem;
+  margin: 1rem auto;
+  gap: 1.25rem;
 }
 
 /* Buttons, and links that look like buttons */

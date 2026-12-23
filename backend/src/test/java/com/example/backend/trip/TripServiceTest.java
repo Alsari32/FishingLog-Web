@@ -1,5 +1,7 @@
 package com.example.backend.trip;
 
+import com.example.backend.account.AppUser;
+import com.example.backend.account.AppUserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,9 +26,14 @@ import static org.mockito.Mockito.when;
 class TripServiceTest
 {
     private static final LocalDate DATE = LocalDate.of(2026, 12, 1);
+    private static final String EMAIL = "angler@example.com";
+    private static final AppUser OWNER = new AppUser(EMAIL, "not a real hash");
 
     @Mock
     private TripRepository repository;
+
+    @Mock
+    private AppUserRepository userRepository;
 
     @InjectMocks
     private TripService service;
@@ -34,10 +41,11 @@ class TripServiceTest
     @Test
     void extraSpacesAreRemovedFromLocationAndBait()
     {
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(OWNER));
         when(repository.save(any(Trip.class))).thenAnswer(call -> call.getArgument(0));
         FishRequest perch = new FishRequest(Species.PERCH, 0.8, 9, " Worm ");
 
-        TripResponse saved = service.addTrip(new TripRequest("  Belle Isle ", DATE, List.of(perch), null));
+        TripResponse saved = service.addTrip(new TripRequest("  Belle Isle ", DATE, List.of(perch), null), EMAIL);
 
         assertEquals("Belle Isle", saved.location());
         assertEquals("Worm", saved.fish().getFirst().bait());
@@ -46,9 +54,10 @@ class TripServiceTest
     @Test
     void tripWithoutFishGetsAnEmptyList()
     {
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(OWNER));
         when(repository.save(any(Trip.class))).thenAnswer(call -> call.getArgument(0));
 
-        TripResponse saved = service.addTrip(new TripRequest("Belle Isle", DATE, null, null));
+        TripResponse saved = service.addTrip(new TripRequest("Belle Isle", DATE, null, null), EMAIL);
 
         assertEquals(List.of(), saved.fish());
     }
@@ -57,10 +66,11 @@ class TripServiceTest
     void editingReplacesTheOldFish()
     {
         Fish walleye = new Fish(Species.WALLEYE, 4.5, 21, "Minnow");
-        when(repository.findById(1L)).thenReturn(Optional.of(new Trip("Belle Isle", DATE, List.of(walleye), null)));
+        Trip trip = new Trip(OWNER, "Belle Isle", DATE, List.of(walleye), null);
+        when(repository.findByIdAndOwnerEmail(1L, EMAIL)).thenReturn(Optional.of(trip));
         FishRequest perch = new FishRequest(Species.PERCH, 0.8, 9, "Worm");
 
-        TripResponse updated = service.updateTrip(1L, new TripRequest("Lake Erie", DATE, List.of(perch), null));
+        TripResponse updated = service.updateTrip(1L, new TripRequest("Lake Erie", DATE, List.of(perch), null), EMAIL);
 
         assertEquals("Lake Erie", updated.location());
         assertEquals(List.of(new FishResponse(Species.PERCH, 0.8, 9, "Worm")), updated.fish());
@@ -69,10 +79,10 @@ class TripServiceTest
     @Test
     void deletingAMissingTripThrowsNotFound()
     {
-        when(repository.findById(99L)).thenReturn(Optional.empty());
+        when(repository.findByIdAndOwnerEmail(99L, EMAIL)).thenReturn(Optional.empty());
 
         ResponseStatusException error =
-                assertThrows(ResponseStatusException.class, () -> service.deleteTrip(99L));
+                assertThrows(ResponseStatusException.class, () -> service.deleteTrip(99L, EMAIL));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
         verify(repository, never()).delete(any(Trip.class));

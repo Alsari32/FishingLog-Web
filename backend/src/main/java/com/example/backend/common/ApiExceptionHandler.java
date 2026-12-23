@@ -27,6 +27,14 @@ public class ApiExceptionHandler
         return new ErrorResponse("Some fields need fixing", errors);
     }
 
+    // The input passed the @Valid rules, but the code found a wrong field
+    @ExceptionHandler(InvalidFieldException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidField(InvalidFieldException exception)
+    {
+        return new ErrorResponse("Some fields need fixing", Map.of(exception.getField(), exception.getMessage()));
+    }
+
     // The input couldn't be read at all, such as an unknown species or a badly written date
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

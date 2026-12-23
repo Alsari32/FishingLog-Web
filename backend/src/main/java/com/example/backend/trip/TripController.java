@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.List;
 
+// The principal is the logged-in user, and its name is their email
 @RestController
 public class TripController
 {
@@ -24,33 +26,33 @@ public class TripController
     }
 
     @GetMapping("/trips")
-    public List<TripResponse> trips()
+    public List<TripResponse> trips(Principal principal)
     {
-        return service.getTrips();
+        return service.getTrips(principal.getName());
     }
 
     @GetMapping("/trips/{id}")
-    public TripResponse getTrip(@PathVariable Long id)
+    public TripResponse getTrip(@PathVariable Long id, Principal principal)
     {
-        return service.getTrip(id);
+        return service.getTrip(id, principal.getName());
     }
 
     @PostMapping("/trips")
-    public TripResponse addTrip(@Valid @RequestBody TripRequest request)
+    public TripResponse addTrip(@Valid @RequestBody TripRequest request, Principal principal)
     {
-        return service.addTrip(request);
+        return service.addTrip(request, principal.getName());
     }
 
     @PutMapping("/trips/{id}")
-    public TripResponse updateTrip(@PathVariable Long id, @Valid @RequestBody TripRequest request)
+    public TripResponse updateTrip(@PathVariable Long id, @Valid @RequestBody TripRequest request, Principal principal)
     {
-        return service.updateTrip(id, request);
+        return service.updateTrip(id, request, principal.getName());
     }
 
     @DeleteMapping("/trips/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteTrip(@PathVariable Long id)
+    public void deleteTrip(@PathVariable Long id, Principal principal)
     {
-        service.deleteTrip(id);
+        service.deleteTrip(id, principal.getName());
     }
 }
