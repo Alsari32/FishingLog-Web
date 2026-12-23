@@ -1,19 +1,18 @@
 package com.example.backend.account;
 
 import com.example.backend.trip.TripRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -52,17 +51,18 @@ class AccountApiTest
                 .andExpect(jsonPath("$.email").value(EMAIL))
                 .andExpect(jsonPath("$.length()").value(2)); // only the id and email, never the password
 
-        MockHttpSession session = (MockHttpSession) logIn(EMAIL, PASSWORD)
+        Cookie login = logIn(EMAIL, PASSWORD)
                 .andExpect(status().isNoContent())
-                .andReturn().getRequest().getSession();
+                .andReturn().getResponse().getCookie("SESSION");
 
-        mockMvc.perform(get("/me").session(session))
+        mockMvc.perform(get("/me").cookie(login))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(EMAIL));
 
-        mockMvc.perform(post("/logout").session(session).with(csrf()))
+        mockMvc.perform(post("/logout").cookie(login).with(csrf()))
                 .andExpect(status().isNoContent());
-        assertTrue(session.isInvalid());
+        mockMvc.perform(get("/me").cookie(login))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
