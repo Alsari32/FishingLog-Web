@@ -10,6 +10,7 @@ export default function NavBar() {
         <NavLink to="/" end>
           My trips
         </NavLink>
+        <NavLink to="/trips/new">Add a trip</NavLink>
       </nav>
     </header>
   )
