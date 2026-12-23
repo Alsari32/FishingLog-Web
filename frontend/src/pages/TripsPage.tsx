@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getTrips } from '../api'
 import ErrorMessage from '../components/ErrorMessage'
 import TripCard from '../components/TripCard'
@@ -20,10 +21,13 @@ export default function TripsPage() {
     <>
       <div className="page-header">
         <h1>My trips</h1>
+        <Link to="/trips/new" className="button primary">
+          Add a trip
+        </Link>
       </div>
       {error && <ErrorMessage message={error} />}
       {!trips && !error && <p className="muted">Loading your trips…</p>}
-      {trips?.length === 0 && <p className="empty">No trips yet.</p>}
+      {trips?.length === 0 && <p className="empty">No trips yet. Add your first one.</p>}
       <div className="card-grid">
         {trips?.map((trip) => (
           <TripCard key={trip.id} trip={trip} />

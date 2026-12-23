@@ -12,15 +12,20 @@ export interface Spot {
   longitude: number
 }
 
-// What the user sends to add or edit a trip
-export interface TripInput {
+// What the backend sends back
+export interface Trip {
+  id: number
   location: string
   date: string // like 2026-12-23
   fish: Fish[]
   spot: Spot | null
 }
 
-// What the backend sends back. The backend picks the id
-export interface Trip extends TripInput {
-  id: number
+// What the form sends. There is no id, because the backend picks it.
+// The species can still be empty, and then the backend answers with "Select a species"
+export interface TripInput {
+  location: string
+  date: string
+  fish: (Omit<Fish, 'species'> & { species: Species | null })[]
+  spot: Spot | null
 }

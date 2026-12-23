@@ -44,6 +44,9 @@ export default function TripDetailPage() {
               <p className="muted">{formatDate(trip.date)}</p>
             </div>
             <div className="buttons">
+              <Link to={`/trips/${trip.id}/edit`} className="button">
+                Edit
+              </Link>
               <button className="danger" onClick={() => setAskingToDelete(true)}>
                 Delete
               </button>
