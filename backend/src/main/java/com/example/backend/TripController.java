@@ -1,9 +1,15 @@
 package com.example.backend;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,5 +40,31 @@ public class TripController
         Trip saved = new Trip(nextId++, trip.location(), trip.date());
         trips.add(saved);
         return saved;
+    }
+
+    @PutMapping("/trips/{id}")
+    public Trip updateTrip(@PathVariable Long id, @RequestBody Trip trip)
+    {
+        for (int i = 0; i < trips.size(); i++)
+        {
+            if (trips.get(i).id().equals(id))
+            {
+                Trip updated = new Trip(id, trip.location(), trip.date());
+                trips.set(i, updated);
+                return updated;
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+
+    @DeleteMapping("/trips/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTrip(@PathVariable Long id)
+    {
+        boolean removed = trips.removeIf(trip -> trip.id().equals(id));
+        if (!removed)
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 }
