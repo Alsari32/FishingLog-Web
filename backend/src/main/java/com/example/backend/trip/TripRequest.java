@@ -30,9 +30,9 @@ public record TripRequest(
         }
     }
 
-    public Trip toTrip(Long id)
+    public Trip toTrip()
     {
         List<Fish> caught = fish.stream().map(FishRequest::toFish).toList();
-        return new Trip(id, location.strip(), date, caught, spot);
+        return new Trip(location.strip(), date, caught, spot);
     }
 }
