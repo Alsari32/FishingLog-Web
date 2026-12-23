@@ -116,7 +116,11 @@ export default function TripFormPage() {
         <section className="card">
           <div className="field-row">
             <Field label="Location" error={fieldErrors.location}>
-              <input value={location} onChange={(e) => setLocation(e.target.value)} />
+              <input
+                maxLength={100}
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
             </Field>
             <Field label="Date" error={fieldErrors.date}>
               <input

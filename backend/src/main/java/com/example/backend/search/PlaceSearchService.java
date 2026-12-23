@@ -15,6 +15,8 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
 // Finds a place on the map with OpenStreetMap's free search, Nominatim. Its rules are at most
 // one search per second for the whole app, saving the answers, and saying which app is asking
@@ -26,9 +28,12 @@ public class PlaceSearchService
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final long ONE_SECOND = Duration.ofSeconds(1).toNanos();
     private static final int MAX_SAVED = 1000;
+    private static final int MAX_LENGTH = 200;
+    private static final int MAX_SECONDS_IN_LINE = 3;
 
     private final String searchUrl;
     private final RestClient client;
+    private final ReentrantLock oneAtATime = new ReentrantLock();
     private long lastSearch = System.nanoTime() - ONE_SECOND;
 
     // An empty Optional remembers that nothing was found.
@@ -58,13 +63,40 @@ public class PlaceSearchService
                 .build();
     }
 
-    // synchronized lets one search in at a time, so two users can't both skip the wait
-    public synchronized Spot search(String placeName)
+    // The lock lets one search in at a time, so two users can't both skip the wait.
+    // Nobody waits in line for long, or a crowd of searches could keep the whole server busy
+    public Spot search(String placeName)
+    {
+        try
+        {
+            if (!oneAtATime.tryLock(MAX_SECONDS_IN_LINE, TimeUnit.SECONDS)) throw busy();
+        }
+        catch (InterruptedException exception)
+        {
+            Thread.currentThread().interrupt();
+            throw busy();
+        }
+
+        try
+        {
+            return findPlace(placeName);
+        }
+        finally
+        {
+            oneAtATime.unlock();
+        }
+    }
+
+    private Spot findPlace(String placeName)
     {
         String key = placeName.strip().toLowerCase();
         if (key.isEmpty())
         {
             throw new PlaceSearchException(HttpStatus.BAD_REQUEST, "Type a place to search for");
+        }
+        if (key.length() > MAX_LENGTH)
+        {
+            throw new PlaceSearchException(HttpStatus.BAD_REQUEST, "Use a shorter place name");
         }
         if (searchUrl.equalsIgnoreCase("off"))
         {
@@ -112,8 +144,14 @@ public class PlaceSearchService
         catch (InterruptedException exception)
         {
             Thread.currentThread().interrupt();
-            throw new PlaceSearchException(HttpStatus.SERVICE_UNAVAILABLE, "The search was stopped. Try again");
+            throw busy();
         }
         lastSearch = System.nanoTime();
+    }
+
+    private static PlaceSearchException busy()
+    {
+        return new PlaceSearchException(HttpStatus.SERVICE_UNAVAILABLE,
+                "Many people are searching right now. Try again in a moment");
     }
 }

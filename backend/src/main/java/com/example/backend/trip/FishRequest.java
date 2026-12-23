@@ -4,6 +4,8 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public record FishRequest(
         @NotNull(message = "Select a species")
@@ -18,6 +20,8 @@ public record FishRequest(
         double sizeInches,
 
         @NotBlank(message = "Bait can't be empty")
+        @Size(max = 100, message = "Bait can have up to 100 characters")
+        @Pattern(regexp = "\\P{Cntrl}*", message = "Bait has a character that can't be saved")
         String bait)
 {
     public Fish toFish()

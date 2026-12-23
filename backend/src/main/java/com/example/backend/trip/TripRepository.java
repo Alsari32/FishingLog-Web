@@ -12,6 +12,8 @@ public interface TripRepository extends JpaRepository<Trip, Long>
     // so one user can never reach another user's trips
     Optional<Trip> findByIdAndOwnerEmail(Long id, String email);
 
+    int countByOwnerEmail(String email);
+
     // Newest trips first. Loads the fish in the same query, instead of one extra query per trip
     @EntityGraph(attributePaths = "fish")
     List<Trip> findAllByOwnerEmailOrderByDateDescIdDesc(String email);
