@@ -38,13 +38,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.")
   }
 
-  // An error from the backend is JSON, but one from the server in between may not be
+  // The backend only sends JSON. Anything else comes from a server in between,
+  // such as Render's "waking up" page when nobody used the site for a while
   const text = await response.text()
   let body = null
   try {
     body = text ? JSON.parse(text) : null
   } catch {
-    // Not JSON, so body stays null
+    throw new ApiError(503, 'The server is waking up. Try again in a minute.')
   }
 
   if (!response.ok) {
