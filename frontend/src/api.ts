@@ -83,6 +83,14 @@ export function logIn(email: string, password: string) {
   return request<null>('/login', { method: 'POST', body: new URLSearchParams({ email, password }) })
 }
 
+export function changePassword(currentPassword: string, newPassword: string) {
+  return sendJson<null>('POST', '/me/password', { currentPassword, newPassword })
+}
+
+export function deleteAccount(password: string) {
+  return sendJson<null>('POST', '/me/delete', { password })
+}
+
 export function logOut() {
   return request<null>('/logout', { method: 'POST' })
 }

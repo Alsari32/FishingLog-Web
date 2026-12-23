@@ -7,6 +7,7 @@ interface Auth {
   logIn: (email: string, password: string) => Promise<void>
   register: (email: string, password: string) => Promise<void>
   logOut: () => Promise<void>
+  deleteAccount: (password: string) => Promise<void>
 }
 
 const AuthContext = createContext<Auth | null>(null)
@@ -49,6 +50,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccount(null)
   }
 
+  async function deleteAccount(password: string) {
+    await api.deleteAccount(password)
+    setAccount(null)
+  }
+
   if (loading) {
     return (
       <p className="empty" role="status">
@@ -64,7 +70,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       </div>
     )
   }
-  return <AuthContext value={{ account, logIn, register, logOut }}>{children}</AuthContext>
+  return (
+    <AuthContext value={{ account, logIn, register, logOut, deleteAccount }}>
+      {children}
+    </AuthContext>
+  )
 }
 
 // eslint-disable-next-line react/only-export-components

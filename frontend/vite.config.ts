@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // Puts the licenses of all the libraries on the site, which most of them ask for
+  build: { license: { fileName: 'licenses.txt' } },
   server: {
     // The pages call /api/trips, and this passes it on to the backend as /trips
     proxy: {

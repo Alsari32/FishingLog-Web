@@ -28,6 +28,8 @@ public class AppUser
         this.passwordHash = passwordHash;
     }
 
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
